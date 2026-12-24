@@ -1,98 +1,26 @@
 # Consumer Complaint Resolution Analysis
 
-## Project Overview
-This project focuses on analyzing consumer complaints using machine learning models to predict resolution outcomes. The dataset consists of various customer grievances filed with a company, and the goal is to classify whether a complaint will be resolved efficiently based on different factors such as the nature of the complaint, the company’s response, and customer demographics.
+## Overview
+A Jupyter Notebook that predicts whether a consumer will dispute how a company resolved their complaint. The target column is `Consumer disputed?` (Yes or No).
 
-By leveraging data preprocessing, feature engineering, and classification models, this analysis can help businesses improve their complaint resolution strategies and enhance customer satisfaction.
+## What the notebook does
+- Loads the training and test complaint files
+- Cleans the data: drops columns with too many missing values, fills missing states with the most common one, and creates date features (day, month, week and days the complaint was held)
+- Explores the data with charts of complaints and disputes by product, issue, state, submission channel, company response, timely response and year
+- Converts categories to dummy variables, scales the features, and uses PCA to keep 80% of the information
+- Trains and compares seven classifiers on an 80/20 split: Logistic Regression, Decision Tree, Random Forest, AdaBoost, Gradient Boosting, KNN and XGBoost
+- Picks the model with the best validation accuracy and uses it to predict the test file
+- Saves the predictions to `test_output.csv` (Complaint ID and predicted `Consumer disputed?`)
 
-## Features
-- **Data Preprocessing**: Handling missing values, encoding categorical variables, and scaling features.
-- **Exploratory Data Analysis (EDA)**: Visualizing complaint distribution, response times, and resolution rates.
-- **Feature Engineering**: Applying Principal Component Analysis (PCA) and Label Encoding.
-- **Model Training & Evaluation**: Comparing multiple classifiers such as Decision Trees, Random Forest, XGBoost, and Logistic Regression.
-- **Performance Metrics**: Using accuracy score and confusion matrices to assess model efficiency.
+## Tools
+Python, Pandas, NumPy, Seaborn, Matplotlib, Scikit-learn, XGBoost, Jupyter Notebook
 
-## Installation & Requirements
-Ensure you have Python installed along with the required dependencies:
-```bash
-pip install pandas numpy seaborn matplotlib scikit-learn xgboost
-```
+## How to run
+1. Install the packages: `pip install pandas numpy seaborn matplotlib scikit-learn xgboost notebook`
+2. Put `Consumer_Complaints_train.csv` and `Consumer_Complaints_test.csv` in the project folder (they are not included in this repository).
+3. Run `Consumer Complaint Resolution Analysis.ipynb` from top to bottom.
 
-## Code Explanation
-### 1. Import Required Libraries
-```python
-import pandas as pd
-import numpy as np
-import seaborn as sns
-import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, LabelEncoder
-from sklearn.decomposition import PCA
-from sklearn.metrics import accuracy_score
-from sklearn.ensemble import (
-    RandomForestClassifier,
-    AdaBoostClassifier,
-    GradientBoostingClassifier,
-)
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.neighbors import KNeighborsClassifier
-from xgboost import XGBClassifier
-```
-
-### 2. Load and Explore Data
-```python
-train_data = pd.read_csv("Consumer_Complaints_train.csv")
-print(train_data.head())
-print(train_data.info())
-```
-This step loads the dataset and provides an initial overview of the columns, missing values, and data types.
-
-### 3. Data Preprocessing
-```python
-# Encode categorical features
-label_encoder = LabelEncoder()
-train_data["Product"] = label_encoder.fit_transform(train_data["Product"])
-train_data["Company Response"] = label_encoder.fit_transform(train_data["Company Response"])
-
-# Handle missing values
-train_data.fillna(train_data.mean(), inplace=True)
-```
-Categorical variables such as `Product` and `Company Response` are encoded into numerical values, and missing data is handled appropriately.
-
-### 4. Train-Test Split and Feature Scaling
-```python
-X = train_data.drop(columns=["Complaint ID", "Resolution"])
-y = train_data["Resolution"]
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-scaler = StandardScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform(X_test)
-```
-The dataset is split into training and testing sets, and features are standardized for better model performance.
-
-### 5. Train Classification Models
-```python
-models = {
-    "Logistic Regression": LogisticRegression(),
-    "Random Forest": RandomForestClassifier(n_estimators=100),
-    "XGBoost": XGBClassifier(),
-    "Gradient Boosting": GradientBoostingClassifier(),
-}
-for name, model in models.items():
-    model.fit(X_train, y_train)
-    y_pred = model.predict(X_test)
-    print(f"{name} Accuracy: {accuracy_score(y_test, y_pred):.2f}")
-```
-Multiple machine learning models are trained and evaluated based on accuracy scores.
-
-### 6. Model Performance & Insights
-- The best-performing model can be selected based on accuracy.
-- Confusion matrices can be plotted to analyze misclassification rates.
-- Hyperparameter tuning can further optimize model efficiency.
-
-## How to Use
-1. Run the notebook in **Jupyter Notebook** or Google Colab.
-2. Modify the dataset path if needed.
-3. Train different machine learning models and evaluate their performance.
-4. Use insights to enhance customer complaint resolution strategies.
+## Limitations
+- The dataset is not included, so the notebook cannot be run from this repository alone.
+- Models are compared on accuracy only. If far fewer complaints are disputed than not, accuracy alone can be misleading.
+- The test file has no answers, so the predictions in `test_output.csv` are not checked.
